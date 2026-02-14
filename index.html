@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DubaTube V41 - Final Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&display=swap" rel="stylesheet">
+    <style>
+        /* --- ORİJİNAL TASARIM (BOZULMADAN KORUNDU) --- */
+        :root {
+            --bg: #0f0f0f;
+            --header-bg: rgba(15, 15, 15, 0.98);
+            --card-bg: #000;
+            --text: #ffffff;
+            --primary: #ff0000;
+            --secondary: #272727;
+            --blue: #3ea6ff; /* Gerçek Mavi Tik Rengi */
+            --green: #00ff00;
+            --logo-glow: rgba(255, 0, 0, 0.5);
+        }
+
+        body { margin: 0; font-family: 'Roboto', sans-serif; background-color: var(--bg); color: var(--text); overflow-x: hidden; }
+
+        header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px; height: 60px; background: var(--header-bg);
+            position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--secondary);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .logo-container { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .brand-icon { width: 35px; height: 35px; filter: drop-shadow(0 0 5px var(--logo-glow)); }
+        .brand-text { font-family: 'Montserrat', sans-serif; font-size: 20px; letter-spacing: -0.5px; font-weight: 800; }
+
+        .search-container { flex: 0.4; display: flex; }
+        .search-bar { width: 100%; padding: 10px; background: var(--secondary); border: 1px solid #333; border-radius: 20px 0 0 20px; color: var(--text); outline: none;}
+        .search-btn { padding: 0 20px; background: #333; border: 1px solid #333; border-left: none; border-radius: 0 20px 20px 0; color: white; cursor: pointer; }
+
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        
+        .studio-btn { font-size: 22px; cursor: pointer; background: none; border: none; color: var(--text); transition: 0.3s; }
+        .studio-btn:hover { color: var(--primary); transform: scale(1.1); }
+
+        .chip-bar { display: flex; gap: 10px; padding: 10px 20px; overflow-x: auto; background: var(--bg); position: sticky; top: 60px; z-index: 90; }
+        .chip { padding: 8px 15px; background: var(--secondary); border-radius: 20px; font-size: 14px; cursor: pointer; white-space: nowrap; transition: 0.3s; }
+        .chip:hover, .chip.active { background: var(--text); color: var(--bg); }
+        .chip.special { border: 1px solid var(--blue); color: var(--blue); }
+
+        .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; padding: 20px; }
+        .video-card { cursor: pointer; border-radius: 12px; overflow: hidden; background: var(--card-bg); transition: 0.2s; position: relative; }
+        .video-card:hover { transform: scale(1.03); }
+        .thumbnail { width: 100%; aspect-ratio: 16/9; background: #111; position: relative; }
+        .thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+        .view-badge { position: absolute; bottom: 5px; right: 5px; background: rgba(0,0,0,0.8); color: white; font-size: 10px; padding: 2px 5px; border-radius: 4px; }
+        .video-info { padding: 10px; }
+        .video-title { font-weight: bold; margin-bottom: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .channel-name { font-size: 12px; color: #aaa; display: flex; align-items: center; gap: 4px; }
+
+        /* MODALS */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.98); z-index: 2000; justify-content: center; align-items: center; overflow-y: auto; }
+        .modal-content { width: 90%; max-width: 1000px; position: relative; background: var(--bg); border-radius: 10px; overflow: hidden; }
+        .video-wrapper { width: 100%; aspect-ratio: 16/9; background: black; }
+        iframe { width: 100%; height: 100%; border: none; }
+        
+        .video-meta { padding: 15px; display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); border-bottom: 1px solid var(--secondary); flex-wrap: wrap; gap: 10px; }
+        .meta-left { display: flex; align-items: center; gap: 10px; }
+        .channel-icon-small { width: 40px; height: 40px; border-radius: 50%; background: #555; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; }
+        .subscribe-btn { background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: 20px; font-weight: bold; border: none; cursor: pointer; margin-left: 10px; transition: 0.2s; }
+        .subscribe-btn.subscribed { background: var(--secondary); color: #aaa; pointer-events: none; }
+        
+        .action-chip { background: var(--secondary); color: var(--text); padding: 8px 15px; border-radius: 20px; cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 5px; }
+        .action-chip:hover { background: #444; }
+        .action-chip.liked { color: var(--blue); background: rgba(62, 166, 255, 0.2); }
+
+        /* STUDIO & ADMIN */
+        .studio-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0f0f0f; z-index: 5000; color: white; box-sizing: border-box; overflow-y: auto; }
+        .studio-sidebar { width: 250px; background: #111; height: 100vh; position: fixed; top: 0; left: 0; border-right: 1px solid #333; padding-top: 20px; }
+        .studio-main { margin-left: 250px; padding: 40px; }
+        .studio-menu-item { padding: 15px 20px; cursor: pointer; color: #aaa; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+        .studio-menu-item:hover, .studio-menu-item.active { background: #222; color: var(--primary); border-left: 4px solid var(--primary); }
+        
+        .studio-logo-area { text-align: center; margin-bottom: 30px; border-bottom: 1px solid #333; padding-bottom: 20px; }
+        .hammer-icon { width: 50px; height: 50px; fill: var(--primary); filter: drop-shadow(0 0 5px var(--primary)); }
+        .studio-text { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 14px; letter-spacing: 3px; color: gray; margin-top: 5px; text-transform: uppercase; }
+
+        .verified-badge { width: 14px; height: 14px; fill: var(--blue); vertical-align: middle; margin-left: 4px; }
+        
+        #notification { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #333; padding: 12px 25px; border-radius: 50px; display: none; z-index: 6000; border: 1px solid var(--primary); color: white; }
+
+        /* KANAL SAYFASI */
+        .channel-header { width: 100%; height: 150px; background: linear-gradient(to right, #900, #300); }
+        .channel-info-area { padding: 20px; display: flex; align-items: center; gap: 20px; background: var(--bg); border-bottom: 1px solid var(--secondary); }
+        .channel-avatar { width: 80px; height: 80px; border-radius: 50%; background: #555; border: 4px solid var(--bg); display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: bold; margin-top: -40px; z-index: 2; position: relative; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container" onclick="location.reload()">
+            <svg class="brand-icon" viewBox="0 0 40 40">
+                <circle cx="20" cy="20" r="18" fill="#ff0000" />
+                <path d="M15 12 L28 20 L15 28 Z" fill="#0f0f0f" />
+            </svg>
+            <div class="brand-text">DubaTube</div>
+        </div>
+        <div class="search-container">
+            <input type="text" class="search-bar" id="searchInput" placeholder="Ara...">
+            <button class="search-btn" onclick="checkSearch()">🔍</button>
+        </div>
+        <div class="header-right">
+            <button class="studio-btn" onclick="openStudio()" title="DubaTube Studio">📷</button>
+            <div class="upload-btn" onclick="document.getElementById('uploadModal').style.display='block'" style="cursor:pointer; font-size:24px;">+</div>
+            <div onclick="openMyChannel()" style="cursor:pointer; font-weight:bold; display:flex; align-items:center; gap:5px;">
+                <div id="headerAvatar" style="width:25px; height:25px; background:#555; border-radius:50%; display:flex; justify-content:center; align-items:center; font-size:12px;">M</div>
+                <span id="headerName">Misafir</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="chip-bar">
+        <div class="chip active" onclick="render('all')">Hepsi</div>
+        <div class="chip special" onclick="render('History')">📜 Geçmiş</div>
+        <div class="chip" onclick="render('Shorts')">📱 Shorts</div>
+        <div class="chip" onclick="render('Oyun')">🎮 Oyun</div>
+        <div class="chip" onclick="render('Roblox')">🟥 Roblox</div>
+        <div class="chip" onclick="render('Korku')">💀 Korku</div>
+    </div>
+
+    <div class="video-grid" id="videoGrid"></div>
+
+    <div id="studioModal" class="studio-modal">
+        <div class="studio-sidebar">
+            <div class="studio-logo-area">
+                <svg class="hammer-icon" viewBox="0 0 24 24"><path d="M18.8 6.4L17.4 5l-2.8 2.8c-.4.4-.4 1 0 1.4l1.4 1.4c.4.4 1 .4 1.4 0L20.2 7.8c.4-.4.4-1 0-1.4zM12 11.2c-.4-.4-1-.4-1.4 0l-7.2 7.2c-.4.4-.4 1 0 1.4l1.4 1.4c.4.4 1 .4 1.4 0l7.2-7.2c.4-.4.4-1 0-1.4l-1.4-1.4z"/></svg>
+                <div class="studio-text">STUDIO</div>
+            </div>
+            <div class="studio-menu-item active" onclick="showStudioTab('content')">📺 İçerik</div>
+            <div class="studio-menu-item" onclick="showStudioTab('settings')">⚙️ Ayarlar</div>
+            <button onclick="document.getElementById('studioModal').style.display='none'" style="margin:20px; color:gray; background:none; border:none; cursor:pointer;">← DubaTube'a Dön</button>
+        </div>
+        <div class="studio-main" id="studioMainContent"></div>
+    </div>
+
+    <div class="modal" id="videoModal">
+        <div class="modal-content">
+            <button onclick="closeModal()" style="float:right; background:none; border:none; color:white; font-size:20px; cursor:pointer; padding:10px;">X</button>
+            <div class="video-wrapper">
+                <iframe id="youtubeFrame" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+            </div>
+            <div class="video-meta">
+                <div class="meta-left">
+                    <div class="channel-icon-small" id="videoOwnerAvatar" onclick="goToVideoChannel()">D</div>
+                    <div style="line-height:1.2; cursor:pointer;" onclick="goToVideoChannel()">
+                        <div style="font-weight:bold;" id="modalVideoTitle">Video Başlığı</div>
+                        <div style="font-size:11px; color:gray;" id="videoOwnerName">Kanal Adı</div>
+                    </div>
+                    <button class="subscribe-btn" onclick="handleSubscribe()" id="videoSubBtn">ABONE OL</button>
+                </div>
+                <div class="meta-right">
+                    <div class="action-chip" id="likeDisplayBtn" onclick="handleLike()">👍 Beğen</div>
+                    <div class="action-chip" onclick="showNotif('Beğenmedin 👎')">👎</div>
+                    <div class="action-chip" onclick="shareVideo()">↪️ Paylaş</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="channelModal" style="align-items:flex-start; padding-top:50px;">
+        <div class="modal-content" style="min-height:80vh;">
+            <button onclick="document.getElementById('channelModal').style.display='none'" style="position:absolute; right:20px; top:20px; z-index:10; background:rgba(0,0,0,0.5); border:none; color:white; padding:5px 10px; cursor:pointer;">KAPAT X</button>
+            <div class="channel-header"></div>
+            <div class="channel-info-area">
+                <div class="channel-avatar" id="channelPageAvatar">M</div>
+                <div class="channel-details">
+                    <h2 id="channelPageName">Misafir</h2>
+                    <div id="subCount" style="font-size:12px; color:gray;">0 Abone</div>
+                    <button class="subscribe-btn" onclick="handleSubscribe()" id="channelSubBtn">ABONE OL</button>
+                </div>
+            </div>
+            <div style="padding:20px;" id="channelContentArea"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="uploadModal">
+        <div style="background:#1a1a1a; padding:30px; border-radius:10px; width:400px;">
+            <h3>Video Ekle</h3>
+            <input type="text" id="uploadLink" placeholder="Link Yapıştır" style="width:100%; padding:10px; margin-bottom:10px;">
+            <select id="uploadCat" style="width:100%; padding:10px; margin-bottom:10px;">
+                <option value="Oyun">Oyun</option>
+                <option value="Shorts">Shorts</option>
+                <option value="Roblox">Roblox</option>
+            </select>
+            <button onclick="uploadVideo()" style="width:100%; padding:10px; background:red; color:white; border:none; font-weight:bold; cursor:pointer;">YAYINLA</button>
+            <button onclick="document.getElementById('uploadModal').style.display='none'" style="width:100%; padding:10px; background:none; color:gray; border:none; cursor:pointer; margin-top:5px;">İptal</button>
+        </div>
+    </div>
+
+    <div id="notification"></div>
+
+    <script>
+        const vCheck = `<svg class="verified-badge" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1.9 14.7L6 12.6l1.5-1.5 2.6 2.6 6.4-6.4 1.5 1.5-7.9 7.9z"/></svg>`;
+        
+        // --- VERİTABANI BAŞLANGIÇ ---
+        const masterVideos = [
+            { id: "Kn6AgrapS6Q", cat: "Oyun", title: "Minecraft Speedrun", channel: "DubaTube User", likes: 1200 },
+            { id: "m_Y3n7-59c4", cat: "Oyun", title: "Astro Bot Gameplay", channel: "DubaTube User", likes: 450 },
+            { id: "8yXfx3D36sY", cat: "Roblox", title: "Roblox: Brainrot", channel: "DubaTube User", likes: 320 },
+            { id: "jCzZIZIgXsM", cat: "Roblox", title: "Scooter Obby", channel: "DubaTube User", likes: 210 },
+            { id: "LF-Ry6c-SsU", cat: "Oyun", title: "Snowboard Vlog", channel: "DubaTube User", likes: 89 },
+            { id: "mDYqT0_9VR4", cat: "Oyun", title: "LoL Gameplay", channel: "DubaTube User", likes: 5000 }
+        ];
+
+        let db = JSON.parse(localStorage.getItem('dubaDB_V41')) || {
+            user: { name: "Misafir", isVIP: false, subs: 0, uploads: [], subbedChannels: [], likedVideos: [] },
+            videos: masterVideos,
+            users: [ { name: "DubaTube User", subs: 0, videos: [] } ]
+        };
+
+        function saveDB() { localStorage.setItem('dubaDB_V41', JSON.stringify(db)); }
+
+        // Değişkenler
+        let currentUser = db.user;
+        let currentVideoId = null;
+
+        window.onload = () => { render('all'); updateUI(); };
+
+        // --- UI GÜNCELLEME ---
+        function updateUI() {
+            let badge = currentUser.isVIP ? vCheck : "";
+            document.getElementById('headerName').innerHTML = currentUser.name + badge;
+            document.getElementById('headerAvatar').innerText = currentUser.name.charAt(0).toUpperCase();
+        }
+
+        function render(cat) {
+            const grid = document.getElementById('videoGrid');
+            grid.innerHTML = "";
+            let list = db.videos;
+
+            if(cat === 'History') { /* Geçmiş mantığı eklenebilir */ }
+
+            list.forEach(v => {
+                if(cat !== 'all' && cat !== 'History' && v.cat !== cat) return;
+                
+                let badge = (v.channel === "DubaTube User" || v.channel === currentUser.name && currentUser.isVIP) ? vCheck : "";
+                
+                grid.innerHTML += `
+                    <div class="video-card" onclick="openModal('${v.id}')">
+                        <div class="thumbnail">
+                            <img src="https://img.youtube.com/vi/${v.id}/hq720.jpg">
+                            <div class="view-badge">10B izlenme</div>
+                        </div>
+                        <div class="video-info">
+                            <div class="video-title">${v.title}</div>
+                            <div class="channel-name">${v.channel} ${badge}</div>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        // --- PLAYER ---
+        function openModal(id) {
+            currentVideoId = id;
+            let v = db.videos.find(x => x.id === id);
+            document.getElementById('videoModal').style.display = 'flex';
+            document.getElementById('youtubeFrame').src = `https://www.youtube.com/embed/${id}?autoplay=1`;
+            
+            let badge = (v.channel === "DubaTube User" || (v.channel === currentUser.name && currentUser.isVIP)) ? vCheck : "";
+            
+            document.getElementById('modalVideoTitle').innerText = v.title;
+            document.getElementById('videoOwnerName').innerHTML = v.channel + badge;
+            document.getElementById('videoOwnerAvatar').innerText = v.channel.charAt(0).toUpperCase();
+            
+            // Like Durumu
+            if(currentUser.likedVideos.includes(id)) document.getElementById('likeDisplayBtn').classList.add('liked');
+            else document.getElementById('likeDisplayBtn').classList.remove('liked');
+            document.getElementById('likeDisplayBtn').innerHTML = `👍 ${v.likes}`;
+
+            // Abone Durumu
+            let isSubbed = currentUser.subbedChannels.includes(v.channel);
+            updateSubBtn('videoSubBtn', isSubbed);
+        }
+
+        function closeModal() {
+            document.getElementById('videoModal').style.display = 'none';
+            document.getElementById('youtubeFrame').src = "";
+        }
+
+        // --- ETKİLEŞİM (LIKE & SUB) ---
+        function handleLike() {
+            let v = db.videos.find(x => x.id === currentVideoId);
+            if(currentUser.likedVideos.includes(currentVideoId)) return; // Zaten likeladı
+            
+            v.likes++;
+            currentUser.likedVideos.push(currentVideoId);
+            document.getElementById('likeDisplayBtn').classList.add('liked');
+            document.getElementById('likeDisplayBtn').innerHTML = `👍 ${v.likes}`;
+            saveDB(); showNotif("Beğendin! 👍");
+        }
+
+        function handleSubscribe() {
+            let v = db.videos.find(x => x.id === currentVideoId);
+            let target = v ? v.channel : document.getElementById('channelPageName').innerText;
+            
+            if(target === currentUser.name) { showNotif("Kendine abone olamazsın!"); return; }
+            if(currentUser.subbedChannels.includes(target)) return;
+
+            currentUser.subbedChannels.push(target);
+            updateSubBtn('videoSubBtn', true);
+            updateSubBtn('channelSubBtn', true);
+            saveDB(); showNotif("Abone Olundu! 🔔");
+        }
+
+        function updateSubBtn(id, isSubbed) {
+            let btn = document.getElementById(id);
+            if(btn) {
+                if(isSubbed) {
+                    btn.innerText = "ABONE OLUNDU";
+                    btn.classList.add('subscribed');
+                } else {
+                    btn.innerText = "ABONE OL";
+                    btn.classList.remove('subscribed');
+                }
+            }
+        }
+
+        // --- KANAL SAYFASI & ARAMA ---
+        function checkSearch() {
+            let q = document.getElementById('searchInput').value;
+            if(q === "ponponköyü") { currentUser.isVIP = true; saveDB(); updateUI(); showNotif("VIP Açıldı!"); return; }
+            
+            // Basit arama: Kullanıcıyı bul
+            if(q === currentUser.name) openMyChannel();
+            else if (q === "DubaTube User") {
+                openChannelPage({name: "DubaTube User", subs: 999999, videos: []}); // Fake veri
+            } else { showNotif("Kullanıcı bulunamadı."); }
+        }
+
+        function openMyChannel() {
+            document.getElementById('channelModal').style.display = 'flex';
+            let badge = currentUser.isVIP ? vCheck : "";
+            document.getElementById('channelPageName').innerHTML = currentUser.name + badge;
+            document.getElementById('channelPageAvatar').innerText = currentUser.name.charAt(0).toUpperCase();
+            document.getElementById('subCount').innerText = `${currentUser.subs} Abone`;
+            
+            let content = "";
+            if(currentUser.uploads.length > 0) {
+                currentUser.uploads.forEach(vidId => {
+                     let v = db.videos.find(x => x.id === vidId);
+                     if(v) content += `<div style="margin:10px;">${v.title} (👁️ 0)</div>`;
+                });
+            } else { content = "Henüz video yok."; }
+            document.getElementById('channelContentArea').innerHTML = content;
+        }
+
+        function openChannelPage(userObj) {
+            document.getElementById('channelModal').style.display = 'flex';
+            document.getElementById('channelPageName').innerHTML = userObj.name + vCheck;
+            document.getElementById('channelPageAvatar').innerText = userObj.name.charAt(0);
+            document.getElementById('subCount').innerText = "1.2M Abone"; // DubaTube User için fix
+            let isSubbed = currentUser.subbedChannels.includes(userObj.name);
+            updateSubBtn('channelSubBtn', isSubbed);
+        }
+
+        function goToVideoChannel() {
+            let v = db.videos.find(x => x.id === currentVideoId);
+            if(v.channel === "DubaTube User") openChannelPage({name:"DubaTube User"});
+            else if(v.channel === currentUser.name) openMyChannel();
+        }
+
+        // --- STUDIO & UPLOAD ---
+        function openStudio() {
+            document.getElementById('studioModal').style.display = 'block';
+            showStudioTab('content');
+        }
+
+        function showStudioTab(tab) {
+            const main = document.getElementById('studioMainContent');
+            if(tab === 'content') {
+                let html = "<h3>Yüklenenler</h3>";
+                currentUser.uploads.forEach(id => {
+                    let v = db.videos.find(x => x.id === id);
+                    html += `<div>${v.title} - ❤️ ${v.likes}</div>`;
+                });
+                main.innerHTML = html || "Video yok.";
+            } else if (tab === 'settings') {
+                main.innerHTML = `<h3>Kanal İsmi</h3>
+                <input type="text" id="studioNameInput" value="${currentUser.name}" style="padding:10px;">
+                <button onclick="saveName()" style="padding:10px; cursor:pointer;">Kaydet</button>`;
+            }
+        }
+
+        function saveName() {
+            currentUser.name = document.getElementById('studioNameInput').value;
+            saveDB(); updateUI(); showNotif("İsim Güncellendi!");
+        }
+
+        function uploadVideo() {
+            let link = document.getElementById('uploadLink').value;
+            let cat = document.getElementById('uploadCat').value;
+            let id = link.includes('v=') ? link.split('v=')[1].split('&')[0] : link.split('/').pop();
+            
+            if(id) {
+                db.videos.unshift({ id: id, cat: cat, title: "Yeni Video", channel: currentUser.name, likes: 0 });
+                currentUser.uploads.unshift(id);
+                saveDB(); render('all');
+                document.getElementById('uploadModal').style.display='none';
+                showNotif("Video Yüklendi!");
+            }
+        }
+
+        function showNotif(msg) {
+            let n = document.getElementById('notification');
+            n.innerText = msg; n.style.display='block';
+            setTimeout(() => n.style.display='none', 3000);
+        }
+        function shareVideo() { navigator.clipboard.writeText(document.getElementById('youtubeFrame').src); showNotif("Link Kopyalandı!"); }
+
+    </script>
+</body>
+</html>
